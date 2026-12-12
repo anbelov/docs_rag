@@ -1,0 +1,54 @@
+
+import uuid
+from io import BytesIO
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models import Document
+from app.db.repositories.document_repository import DocumentRepository
+from app.storage.minio import minio_storage
+
+
+class DocumentService:
+    def __init__(self, session: AsyncSession):
+        self.repository = DocumentRepository(session)
+        self.session = session
+        self.storage = minio_storage
+
+    async def upload_document(
+        self,
+        filename: str,
+        content_type: str,
+        file_data: bytes,
+    ) -> Document:
+
+        document_id = uuid.uuid4()
+        storage_key = f"{document_id}/{filename}"
+
+        self.storage.client.put_object(
+            bucket_name=self.storage.bucket,
+            object_name=storage_key,
+            data=BytesIO(file_data),
+            length=len(file_data),
+            content_type=content_type,
+        )
+
+        document = Document(
+            id=document_id,
+            filename=filename,
+            storage_key=storage_key,
+            content_type=content_type,
+            file_size=len(file_data),
+        )
+
+        try:
+            await self.repository.create(document)
+            await self.session.commit()
+            return document
+        except Exception:
+            await self.session.rollback()
+            self.storage.client.remove_object(
+                self.storage.bucket,
+                storage_key,
+            )
+            raise

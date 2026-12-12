@@ -84,8 +84,4 @@ Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 
-# ===== Сторонние исходники =====
-# Клон MinIO, который docker-compose собирает из Dockerfile.local
-minio-src/
-
 pet-project.code-workspace
