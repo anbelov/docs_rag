@@ -18,5 +18,5 @@ class AppConfig(BaseModel):
     chunk_size: int = 1000
     overlap: int = 150
 
-
+appConfig = AppConfig()
 settings = Settings()

@@ -2,18 +2,21 @@
 import uuid
 from io import BytesIO
 
+import asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Document
 from app.db.repositories.document_repository import DocumentRepository
 from app.storage.minio import minio_storage
 from app.services.document_processor import DocumentProcessor
 from app.db.models import Document, DocumentChunk
 from app.db.repositories.chank_repo import DocumentChunkRepository
 
+from .embeding_service import EmbeddingService
+
 class DocumentService:
     storage = minio_storage
     processor = DocumentProcessor
+    embedding_service = EmbeddingService()
 
     def __init__(self, session: AsyncSession):
         self.repository = DocumentRepository(session)
@@ -29,6 +32,10 @@ class DocumentService:
 
         text = self.processor.extract_text(file_data)
         chunks = self.processor.split_into_chunks(text)
+        embeddings = await asyncio.to_thread(
+            self.embedding_service.embed_documents,
+            chunks,
+        )
 
         document_id = uuid.uuid4()
         storage_key = f"{document_id}/{filename}"
@@ -54,8 +61,11 @@ class DocumentService:
                 document_id=document_id,
                 chunk_index=index,
                 content=chunk,
+                embedding=embedding,
             )
-            for index, chunk in enumerate(chunks)
+            for index, (chunk, embedding) in enumerate(
+                zip(chunks, embeddings, strict=True)
+            )
         ]
 
         try:

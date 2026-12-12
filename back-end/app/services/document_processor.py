@@ -4,11 +4,11 @@ from docx import Document as DocxDocument
 from docx.text.paragraph import Paragraph
 from docx.table import Table
 
-from app.core.config import AppConfig
+from app.core.config import appConfig
 
 
 class DocumentProcessor:
-    config = AppConfig()
+    config = appConfig
 
     @classmethod
     def extract_text(cls, file_data: bytes) -> str:
