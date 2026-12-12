@@ -1,6 +1,7 @@
 import uuid
 
 from datetime import datetime
+from pgvector.sqlalchemy import Vector
 
 from sqlalchemy import (
     String,
@@ -100,3 +101,8 @@ class DocumentChunk(DataBase):
     )
     chunk_index: Mapped[int]
     content: Mapped[str] = mapped_column(Text)
+
+    embedding: Mapped[list[float] | None] = mapped_column(
+    Vector(2048),
+    nullable=True,
+)
