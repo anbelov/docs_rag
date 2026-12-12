@@ -8,12 +8,16 @@ from app.db.models import Document
 from app.db.repositories.document_repository import DocumentRepository
 from app.storage.minio import minio_storage
 
+from app.services.document_processor import DocumentProcessor
+
 
 class DocumentService:
+    storage = minio_storage
+    processor = DocumentProcessor
+
     def __init__(self, session: AsyncSession):
         self.repository = DocumentRepository(session)
         self.session = session
-        self.storage = minio_storage
 
     async def upload_document(
         self,
@@ -21,6 +25,9 @@ class DocumentService:
         content_type: str,
         file_data: bytes,
     ) -> Document:
+
+        text = self.processor.extract_text(file_data)
+        chunks = self.processor.split_into_chunks(text)
 
         document_id = uuid.uuid4()
         storage_key = f"{document_id}/{filename}"

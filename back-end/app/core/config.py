@@ -1,3 +1,4 @@
+from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -12,5 +13,10 @@ class Settings(BaseSettings):
         env_file=".env",
         extra="ignore"
     )
+
+class AppConfig(BaseModel):
+    chunk_size: int = 1000
+    overlap: int = 150
+
 
 settings = Settings()
