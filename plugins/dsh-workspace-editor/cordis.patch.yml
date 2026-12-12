@@ -1,0 +1,3 @@
+- insert:
+    - id: workspace-editor
+      name: '@local/workspace-editor'
