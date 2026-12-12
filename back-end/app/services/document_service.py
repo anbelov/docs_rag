@@ -7,9 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Document
 from app.db.repositories.document_repository import DocumentRepository
 from app.storage.minio import minio_storage
-
 from app.services.document_processor import DocumentProcessor
-
+from app.db.models import Document, DocumentChunk
+from app.db.repositories.chank_repo import DocumentChunkRepository
 
 class DocumentService:
     storage = minio_storage
@@ -17,6 +17,7 @@ class DocumentService:
 
     def __init__(self, session: AsyncSession):
         self.repository = DocumentRepository(session)
+        self.chunk_repository = DocumentChunkRepository(session)
         self.session = session
 
     async def upload_document(
@@ -48,8 +49,18 @@ class DocumentService:
             file_size=len(file_data),
         )
 
+        document_chunks = [
+            DocumentChunk(
+                document_id=document_id,
+                chunk_index=index,
+                content=chunk,
+            )
+            for index, chunk in enumerate(chunks)
+        ]
+
         try:
             await self.repository.create(document)
+            await self.chunk_repository.create_many(document_chunks)
             await self.session.commit()
             return document
         except Exception:

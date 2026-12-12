@@ -87,3 +87,16 @@ class Message(DataBase):
     )
 
     chat: Mapped["Chat"] = relationship(back_populates="messages")
+
+
+class DocumentChunk(DataBase):
+    __tablename__ = "document_chunks"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("documents.id", ondelete="CASCADE")
+    )
+    chunk_index: Mapped[int]
+    content: Mapped[str] = mapped_column(Text)
