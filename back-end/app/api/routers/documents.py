@@ -1,8 +1,13 @@
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from urllib.parse import quote
 from app.db.dependencies import get_db
 from app.services.document_service import DocumentService
+
+from uuid import UUID
+
+from fastapi.responses import StreamingResponse
+
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -32,3 +37,49 @@ async def upload_document(
         "content_type": document.content_type,
         "file_size": document.file_size,
     }
+
+
+@router.get("/")
+async def get_documents(
+    session: AsyncSession = Depends(get_db),
+):
+    service = DocumentService(session)
+    documents = await service.get_all_documents()
+
+    return [
+        {
+            "id": str(document.id),
+            "filename": document.filename,
+            "content_type": document.content_type,
+            "file_size": document.file_size,
+            "created_at": document.created_at,
+        }
+        for document in documents
+    ]
+
+
+
+@router.get("/{document_id}/download")
+async def download_document(
+    document_id: UUID,
+    session: AsyncSession = Depends(get_db),
+):
+    service = DocumentService(session)
+
+    result = await service.download_document(document_id)
+
+    if not result:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found",
+        )
+
+    document, response = result
+
+    return StreamingResponse(
+        response,
+        media_type=document.content_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{quote(document.filename)}"'
+        },
+    )

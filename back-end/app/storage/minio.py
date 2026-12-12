@@ -15,6 +15,12 @@ class MinioStorage:
     def ensure_bucket_exists(self):
         if not self.client.bucket_exists(self.bucket):
             self.client.make_bucket(self.bucket)
+            
+    def get_object(self, storage_key: str):
+        return self.client.get_object(
+            bucket_name=self.bucket,
+            object_name=storage_key,
+        )
 
 
 minio_storage = MinioStorage()

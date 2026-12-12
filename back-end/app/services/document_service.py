@@ -52,3 +52,15 @@ class DocumentService:
                 storage_key,
             )
             raise
+
+    async def get_all_documents(self):
+        return await self.repository.get_all()
+
+    async def download_document(self, document_id):
+        document = await self.repository.get_by_id(document_id)
+
+        if not document:
+            return None
+        response = self.storage.get_object(document.storage_key)
+
+        return document, response

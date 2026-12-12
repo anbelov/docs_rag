@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
 from app.db.models import Document
 
@@ -16,7 +17,6 @@ class DocumentRepository:
         return await self.session.get(Document, document_id)
 
     async def get_all(self):
-        from sqlalchemy import select
 
         result = await self.session.execute(
             select(Document).order_by(Document.created_at.desc())
@@ -26,3 +26,9 @@ class DocumentRepository:
     async def delete(self, document: Document):
         await self.session.delete(document)
         await self.session.flush()
+
+    async def get_all(self):
+        result = await self.session.execute(
+            select(Document).order_by(Document.created_at.desc())
+        )
+        return result.scalars().all()
