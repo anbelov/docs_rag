@@ -15,8 +15,8 @@ services:
       
   minio:
     build:
-      context: ./minio-src
-      dockerfile: Dockerfile.local
+      context: ./docker/minio
+      dockerfile: Dockerfile
     image: rag-minio:local
     container_name: rag-minio
     restart: unless-stopped
