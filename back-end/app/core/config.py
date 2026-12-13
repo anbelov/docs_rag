@@ -15,8 +15,7 @@ class Settings(BaseSettings):
     MINIO_BUCKET: str
     MINIO_SECURE: bool = False
 
-    GIGACHAT_CREDENTIALS: str
-    GIGACHAT_CA_BUNDLE_FILE: str = "certs.pem"
+    CLOUD_API_KEY: str
 
     model_config = SettingsConfigDict(
         env_file=".env",

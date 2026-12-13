@@ -43,4 +43,4 @@ class RAGService:
             Ответ:
             """
 
-            return await self.llm_service.generate(prompt)
+        return await self.llm_service.generate(prompt)
