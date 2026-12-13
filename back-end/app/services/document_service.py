@@ -92,3 +92,21 @@ class DocumentService:
         response = self.storage.get_object(document.storage_key)
 
         return document, response
+
+    async def search_documents(
+        self,
+        question: str,
+        limit: int = 5,
+        document_id: uuid.UUID | None = None,
+    ):
+        query_embedding = await asyncio.to_thread(
+            self.embedding_service.embed_query,
+            question,
+        )
+
+        result = await self.chunk_repository.search_similar(
+            embedding=query_embedding,
+            limit=limit,
+            document_id=document_id,
+        )
+        return result
