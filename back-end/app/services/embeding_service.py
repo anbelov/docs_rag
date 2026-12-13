@@ -15,8 +15,8 @@ class EmbeddingService:
             query_encode_kwargs={
                 "normalize_embeddings": True,
                 "prompt": (
-                    "Instruct: Given a question, retrieve passages "
-                    "that answer the question\nQuery: "
+                    "Инструкция: Дан вопрос, найди ответ в тексте "
+                    "которые отвечают на \nвопрос: "
                 ),
             },
         )

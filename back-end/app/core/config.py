@@ -8,6 +8,10 @@ class Settings(BaseSettings):
     MINIO_SECRET_KEY: str
     MINIO_BUCKET: str
     MINIO_SECURE: bool = False
+    MISTRAL_API_KEY: str
+
+    GIGACHAT_CREDENTIALS: str
+    GIGACHAT_CA_BUNDLE_FILE: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
