@@ -19,7 +19,7 @@ class DocumentChunkRepository:
         embedding: list[float],
         limit: int = 5,
         document_id: UUID | None = None
-    ) -> list[DocumentChunk]:
+    ) -> list[tuple[DocumentChunk, float]]:
 
         distance = DocumentChunk.embedding.cosine_distance(embedding)
 
