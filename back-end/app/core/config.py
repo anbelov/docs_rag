@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     CLOUD_API_KEY: str
 
+    GIGACHAT_CREDENTIALS: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"
