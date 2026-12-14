@@ -27,7 +27,6 @@ async def ask_question(
     answer = await rag_service.answer(
         question=request.question,
         limit=request.limit,
-        document_id=request.document_id,
     )
 
     return ChatResponse(
