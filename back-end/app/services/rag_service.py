@@ -15,12 +15,11 @@ class RAGService:
         self,
         question: str,
         limit: int = 5,
-        document_id=None,
     ) -> str:
         search_results = await self.document_service.search_documents(
             question=question,
             limit=limit,
-            document_id=document_id,
+            document_id=None,
         )
 
         context = "\n\n".join(
@@ -43,4 +42,4 @@ class RAGService:
             Ответ:
             """
 
-            return await self.llm_service.generate(prompt)
+        return await self.llm_service.generate(prompt)

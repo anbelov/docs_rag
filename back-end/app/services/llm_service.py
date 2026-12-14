@@ -1,27 +1,31 @@
-from langchain_gigachat import GigaChat
+from langchain_openai import ChatOpenAI
 
 from app.core.config import settings
 
-class GigaChatService:
+
+class CloudService:
     def __init__(self):
-        self.model = GigaChat(
-            credentials=settings.GIGACHAT_CREDENTIALS,
-            ca_bundle_file=str(settings.gigachat_ca_bundle_file),
-            verify_ssl_certs=False,
-            temperature=0.1,
-            max_tokens=1024
-            )
+        self.model = ChatOpenAI(
+            model="GigaChat/GigaChat-4-708B-A41",
+            api_key=settings.CLOUD_API_KEY,
+            base_url="https://foundation-models.api.cloud.ru/v1",
+            temperature=0.5,
+            max_tokens=2500,
+            extra_body={
+                "provider": {
+                    "sort": "price"
+                }
+            },
+        )
 
     async def generate(self, prompt: str) -> str:
         response = await self.model.ainvoke(prompt)
-        return response.content
+        return str(response.content)
 
 
 class LLMService:
-    def __init__(self, gigachat: GigaChatService | None = None):
-        self.model = gigachat or GigaChatService()
+    def __init__(self):
+        self.model = CloudService()
 
-    def generate(self, prompt: str) -> str:
-        return self.model.generate(prompt)
-
-test = LLMService(GigaChatService())
+    async def generate(self, prompt: str) -> str:
+        return await self.model.generate(prompt)

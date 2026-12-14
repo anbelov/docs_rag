@@ -5,7 +5,11 @@ from app.services.llm_service import LLMService
 
 async def main():
     llm = LLMService()
-    response = await llm.generate("Ответь кратко: что такое RAG?")
+
+    response = await llm.generate(
+        "Ответь кратко на русском: что такое RAG?"
+    )
+
     print(response)
 
 
