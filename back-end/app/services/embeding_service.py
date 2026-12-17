@@ -1,12 +1,15 @@
+from functools import cached_property
+
 from langchain_huggingface import HuggingFaceEmbeddings
 
 
 class EmbeddingService:
-    def __init__(self):
-        self.model = HuggingFaceEmbeddings(
+    @cached_property
+    def model(self) -> HuggingFaceEmbeddings:
+        return HuggingFaceEmbeddings(
             model_name="ai-sage/Giga-Embeddings-instruct",
             model_kwargs={
-                "device": "mps",
+                "device": "cpu",
                 "trust_remote_code": True,
             },
             encode_kwargs={

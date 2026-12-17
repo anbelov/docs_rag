@@ -19,7 +19,7 @@ async def lifespan(_: FastAPI):
         await connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
 
     alembic_config = Config("alembic.ini")
-    command.upgrade(alembic_config, "head")
+    await asyncio.to_thread(command.upgrade, alembic_config, "head")
 
     for attempt in range(20):
         try:

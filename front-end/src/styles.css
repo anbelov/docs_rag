@@ -189,7 +189,7 @@ input {
 
 .chat-form {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     gap: 8px;
     padding: 16px 24px;
     background: white;
@@ -214,10 +214,6 @@ input {
     color: white;
     padding: 0 15px;
     cursor: pointer;
-}
-
-.chat-form button[type="button"] {
-    background: #26324a;
 }
 
 .chat-form button:disabled {

@@ -1,18 +1,12 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import { ApiClient, ChatResponse, DocumentItem, SearchResponse } from "./api";
+import { ApiClient, DocumentItem, SearchResponse } from "./api";
 
 const api = new ApiClient();
-
-interface Message {
-    role: "user" | "assistant";
-    text: string;
-}
 
 export default function App() {
     const [page, setPage] = useState<"documents" | "chat">("documents");
     const [documents, setDocuments] = useState<DocumentItem[]>([]);
     const [question, setQuestion] = useState("");
-    const [messages, setMessages] = useState<Message[]>([]);
     const [search, setSearch] = useState<SearchResponse | null>(null);
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
@@ -50,34 +44,15 @@ export default function App() {
 
     const searchChunks = async (event: FormEvent) => {
         event.preventDefault();
-        if (!question.trim()) return;
+        const query = question.trim();
+        if (!query) return;
 
         setBusy(true);
         setError("");
         try {
-            setSearch(await api.search(question.trim(), 5, null));
+            setSearch(await api.search(query, 5, null));
         } catch (caught) {
             setError(caught instanceof Error ? caught.message : "Поиск не выполнен");
-        } finally {
-            setBusy(false);
-        }
-    };
-
-    const sendQuestion = async (event: FormEvent) => {
-        event.preventDefault();
-        if (!question.trim()) return;
-
-        const text = question.trim();
-        setMessages((current) => [...current, { role: "user", text }]);
-        setQuestion("");
-        setBusy(true);
-        setError("");
-
-        try {
-            const response: ChatResponse = await api.ask(text, 5);
-            setMessages((current) => [...current, { role: "assistant", text: response.answer }]);
-        } catch (caught) {
-            setError(caught instanceof Error ? caught.message : "Не удалось получить ответ");
         } finally {
             setBusy(false);
         }
@@ -101,7 +76,7 @@ export default function App() {
                         Документы
                     </button>
                     <button className={page === "chat" ? "nav-button active" : "nav-button"} onClick={() => setPage("chat")}>
-                        Чат по базе
+                        Поиск по документам
                     </button>
                 </nav>
 
@@ -137,8 +112,8 @@ export default function App() {
             <section className="workspace">
                 <header className="topbar">
                     <div>
-                        <h1>{page === "documents" ? "Библиотека документов" : "RAG-чат по всем документам"}</h1>
-                        <p>{page === "documents" ? "Загрузка и скачивание файлов" : "Ответы формируются по всей базе знаний"}</p>
+                        <h1>{page === "documents" ? "Библиотека документов" : "Поиск по документам"}</h1>
+                        <p>{page === "documents" ? "Загрузка и скачивание файлов" : "Найдите релевантные фрагменты во всех документах"}</p>
                     </div>
                 </header>
 
@@ -159,27 +134,24 @@ export default function App() {
                     <div className="content-grid">
                         <section className="chat-panel">
                             <div className="messages">
-                                {messages.length === 0 && <div className="empty">Задайте вопрос по базе документов.</div>}
-                                {messages.map((message, index) => (
-                                    <article key={index} className={`message ${message.role}`}>{message.text}</article>
-                                ))}
-                                {busy && <div className="message assistant">Думаю…</div>}
+                                <div className="empty">
+                                    {busy ? "Ищу фрагменты…" : "Введите вопрос, чтобы найти фрагменты в документах."}
+                                </div>
                             </div>
 
-                            <form className="chat-form" onSubmit={sendQuestion}>
+                            <form className="chat-form" onSubmit={searchChunks}>
                                 <input
                                     value={question}
                                     onChange={(event) => setQuestion(event.target.value)}
-                                    placeholder="Спросить о документах…"
+                                    placeholder="Что найти в документах?"
                                 />
                                 <button type="submit" disabled={busy}>Отправить</button>
-                                <button type="button" disabled={busy} onClick={searchChunks}>Найти фрагменты</button>
                             </form>
                         </section>
 
                         <section className="results-panel">
                             <div className="results-heading">Результаты поиска</div>
-                            {!search && <div className="empty">Нажмите «Найти фрагменты».</div>}
+                            {!search && <div className="empty">Здесь появятся найденные фрагменты.</div>}
                             {search?.results.map((result) => (
                                 <article className="result-card" key={`${result.document_id}-${result.chunk_index}`}>
                                     <div className="result-meta">Фрагмент {result.chunk_index + 1} · дистанция {result.distance.toFixed(4)}</div>
