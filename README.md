@@ -17,7 +17,7 @@ RAG-приложение для вопросов по загруженным д�
 
 ## Стек
 
-- **Backend:** Python 3.12, FastAPI, SQLAlchemy Async, Alembic.
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy Async, Alembic, langchain
 - **Frontend:** React, TypeScript, Vite; production-раздача через Nginx.
 - **База:** PostgreSQL 17 с расширением pgvector.
 - **Файловое хранилище:** MinIO.
