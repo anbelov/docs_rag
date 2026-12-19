@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "Workspace editor",
-    "description": "Opens text files in an editable buffer inside the document preview and saves them through a version-guarded write.",
-    "detail": "docs/DETAIL.md"
-  }
-}
