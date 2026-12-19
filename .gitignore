@@ -88,3 +88,4 @@ $RECYCLE.BIN/
 pet-project.code-workspace
 certs.pem
 minio-src/
+plugins/
