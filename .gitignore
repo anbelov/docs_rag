@@ -54,3 +54,36 @@ cython_debug/
 
 # Переменные окружения и секреты
 .env
+.env.*
+!.env.example
+
+# ===== Node / React (front-end) =====
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.cache/
+coverage/
+*.local
+*.tsbuildinfo
+
+# ===== Логи =====
+*.log
+logs/
+
+# ===== IDE и редакторы =====
+.vscode/
+.idea/
+.vs/
+.fleet/
+*.swp
+*.swo
+*~
+
+# ===== Windows =====
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+pet-project.code-workspace
+certs.pem
